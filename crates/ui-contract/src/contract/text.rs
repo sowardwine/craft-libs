@@ -987,7 +987,10 @@ fn arrive(ctx: &egui::Context, widget: egui::Id, decl: &TextPart, state: &mut Te
         && crate::runtime::focus::focused_rec(ctx)
             .and_then(|rec| crate::runtime::focus::origin(ctx, &rec))
             .is_some_and(|origin| origin == crate::runtime::focus::FocusOrigin::Open);
-    if by_pointer && decl.options.select_on_focus && !opened && !select_all {
+    // A double click over the value selects it as a plain click does: the second press would otherwise drop the
+    // selection the first one made and leave the caret where it landed, so typing would append to the value.
+    let double = !opened && ctx.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));
+    if by_pointer && decl.options.select_on_focus && (!opened || double) && !select_all {
         state.select_on_click = true;
         return;
     }
