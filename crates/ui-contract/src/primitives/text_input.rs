@@ -267,7 +267,7 @@ impl Default for TextOptions {
             refuse_keys: false,
             enabled: true,
             steps_value: false,
-            select_on_focus: false,
+            select_on_focus: true,
             keep_caret_on_open: false,
             open_at_start: false,
             select_all: false,

@@ -979,7 +979,7 @@ fn prepare(core: &mut CxCore<'_>, ui: &mut Ui, decl: &TextPart, state: &mut Text
 /// the whole text for `select_on_focus`, or when a select was asked for (`select_all`). `select_on_focus` is for focus
 /// by key or request: focus a pointer press brings (`by_pointer`) keeps the caret or range the pointer makes, and a
 /// plain click selects the whole text once it is released (`TextState::select_on_click`).
-fn arrive(ctx: &egui::Context, widget: egui::Id, decl: &TextPart, state: &mut TextState, by_pointer: bool, select_all: bool) {
+fn arrive(ctx: &egui::Context, widget: egui::Id, decl: &TextPart, _state: &mut TextState, by_pointer: bool, select_all: bool) {
     let len = decl.shown.chars().count();
     // A dialog that opens on this single-line field selects its whole text whatever the codec's caret, so typing
     // replaces it (photocraft#15540).
@@ -987,11 +987,8 @@ fn arrive(ctx: &egui::Context, widget: egui::Id, decl: &TextPart, state: &mut Te
         && crate::runtime::focus::focused_rec(ctx)
             .and_then(|rec| crate::runtime::focus::origin(ctx, &rec))
             .is_some_and(|origin| origin == crate::runtime::focus::FocusOrigin::Open);
-    // A double click over the value selects it as a plain click does: the second press would otherwise drop the
-    // selection the first one made and leave the caret where it landed, so typing would append to the value.
-    let double = !opened && ctx.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));
-    if by_pointer && decl.options.select_on_focus && (!opened || double) && !select_all {
-        state.select_on_click = true;
+    if by_pointer && decl.options.select_on_focus && !select_all {
+        adapter::select(ctx, widget, 0, len);
         return;
     }
     // A multi-line field that asks for it (`open_at_start`) opens on its first line with nothing selected, so the text
@@ -1003,7 +1000,13 @@ fn arrive(ctx: &egui::Context, widget: egui::Id, decl: &TextPart, state: &mut Te
     // A dialog that opens on a single line selects it with the caret at the start, so a text longer than the field
     // reads from its start, as a field the user has not touched shows it; typing still replaces the whole text.
     if opened && !select_all {
-        adapter::select(ctx, widget, len, 0);
+        // A field that selects on focus selects its whole text here too, so typing replaces the value rather than
+        // appending to it; a field that does not keeps the caret at the end, so a long text reads from its start.
+        if decl.options.select_on_focus {
+            adapter::select(ctx, widget, 0, len);
+        } else {
+            adapter::select(ctx, widget, len, 0);
+        }
         return;
     }
     match if select_all { Caret::All } else { decl.caret } {

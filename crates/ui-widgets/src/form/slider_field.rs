@@ -269,7 +269,7 @@ impl<'a> SliderField<'a> {
             marks: None,
             short: false,
             typed_range: None,
-            select_on_focus: false,
+            select_on_focus: true,
             explicit_plus: false,
             truncate_typed: false,
             edit_target: None,
