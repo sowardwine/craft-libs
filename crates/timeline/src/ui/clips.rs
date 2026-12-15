@@ -801,6 +801,7 @@ impl<'a> ClipLane<'a> {
             tool: self.tool,
             snap: self.snap,
             tolerance: look.snap_reach,
+            captions: self.fill == ClipFill::Caption,
             name_band: look.name_band,
             least_picture: look.zones.edge,
         }
@@ -1701,6 +1702,8 @@ struct Lane<'a> {
     tool: TimelineTool,
     snap: Option<&'a SnapTargets>,
     tolerance: f32,
+    /// Whether the lane holds caption clips: they are timed by hand and do not snap.
+    captions: bool,
     /// The height of the band a clip's name takes at its top.
     name_band: f32,
     /// The least height left under the name band for a picture of its own: a hit target, so the value line drawn there
@@ -1860,6 +1863,11 @@ impl Lane<'_> {
 
     /// `t` snapped to the targets within the snap reach, skipping those `except` owns (the clips the drag moves).
     fn snapped(&self, t: Tick, except: &[ClipId]) -> (Tick, Option<Tick>) {
+        // A caption is timed by hand: one that springs onto a neighbour's edge or the playhead while it is dragged
+        // reads as the pointer not keeping up (#srt-follow).
+        if self.captions {
+            return (t, None);
+        }
         match self.snap {
             Some(targets) => snap_time(targets, t, &self.axis.view, self.tolerance, except),
             None => (t, None),
