@@ -87,6 +87,7 @@
         "overlay.ghost": "#ffffff",
         "overlay.guide": "#3da5ff",
         "overlay.guide_drag": "#3da5ff",
+        "state.selected": "#aac8f0",
         "state.text_selection": "#2f6bdf",
         "state.text_selection_ink": "#ffffff"
       },
@@ -108,7 +109,8 @@
         "state.hover": "#2c2c2c",
         "state.match": "#2c2c2c",
         "state.pressed": "#4b4b4b",
-        "state.selected": "#333333",
+        "state.selected": "#245399",
+        "state.selected_hover": "#2c62b3",
         "state.stripe": "#212121",
         "state.text_selection": "#2f6bdf",
         "state.text_selection_ink": "#ffffff",

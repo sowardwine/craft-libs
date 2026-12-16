@@ -120,6 +120,8 @@
         "overlay.guide_drag": "#3da5ff",
         "state.hover": "#404040",
         "state.pressed": "#4b4b4b",
+        "state.selected": "#245399",
+        "state.selected_hover": "#2c62b3",
         "state.text_selection": "#2f6bdf",
         "state.text_selection_ink": "#ffffff",
         "surface.background": "#141414",
